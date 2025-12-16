@@ -1,0 +1,44 @@
+import wget
+import logging
+import os
+from models.config import DATA_DIR, FILE_NAME_STUD, FILE_NAME_ROOMS
+
+
+class Loader:
+    def __init__(self, data_dir=DATA_DIR):
+        self.data_dir = data_dir
+        os.makedirs(self.data_dir, exist_ok=True)
+
+    @staticmethod
+    def get_url():
+        print('Введите ссылку на файл: ')
+        return input().strip()
+
+    def download_file(self, url, file_name):
+        try:
+            path = os.path.join(self.data_dir, file_name)
+            wget.download(url, path)
+            logging.info(f'Файл {file_name} скачан и сохранён в {path}')
+            return path
+        except Exception as e:
+            logging.warning(f'Ошибка при скачивании {file_name}: {e}')
+            return None
+
+    def import_files(self):
+        logging.info("Выберите файл для скачки")
+        print("1: Студенты (students)")
+        print("2: Аудитории (rooms)")
+        index = int(input("Ваш выбор: "))
+
+        match index:
+            case 1:
+                url = self.get_url()
+                return self.download_file(url, FILE_NAME_STUD)
+
+            case 2:
+                url = self.get_url()
+                return self.download_file(url, FILE_NAME_ROOMS)
+
+            case _:
+                logging.warning("Неверный выбор")
+                return None
